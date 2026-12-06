@@ -27,7 +27,7 @@ jobs:
       - name: Install Python deps
         run: pip install reportlab pillow pymupdf pyinstaller
       - name: Build
-        run: pyinstaller --onefile --windowed specialistenbrieven.py
+        run: pyinstaller --onefile --windowed OVD_converter.py
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
