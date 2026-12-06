@@ -52,6 +52,7 @@ Because this tool handles **patient-sensitive information**, privacy is a core f
 ## Installation
 
 ### Linux (Debian / Ubuntu)
+Run the standalone binary (from release page) or run the code via python:
 
 ```bash
 sudo apt install python3-tk python3-reportlab python3-pil poppler-utils
@@ -59,6 +60,7 @@ python3 specialistenbrieven.py
 ```
 
 ### Windows
+Run the standalone binary (*.exe from release page) or run the code via python:
 
 1. Install Python from [python.org](https://www.python.org/downloads/) (enable *"Add Python to PATH"*).
 2. Install dependencies:
@@ -75,72 +77,6 @@ On Windows, PyMuPDF replaces `pdftoppm`/`poppler-utils` for PDF preview renderin
 ### macOS
 
 Works similarly to Linux; install Python 3 with Tk support and `pip install reportlab pillow`, plus Poppler (e.g. `brew install poppler`).
-
----
-
-## Building standalone binaries
-
-### Windows (.exe)
-
-```bat
-pip install pyinstaller
-pyinstaller --onefile --windowed specialistenbrieven.py
-```
-Result: `dist\specialistenbrieven.exe`
-
-### Linux (AppDir / single binary)
-
-```bash
-pip install pyinstaller
-pyinstaller --onefile --windowed specialistenbrieven.py
-```
-Result: `dist/specialistenbrieven` (a single ELF binary; Tk and the Python runtime are bundled, `poppler-utils` must be present on the target system for PDF previews).
-
-> ⚠ Binaries are **platform-specific**: a Windows build runs only on Windows, a Linux build only on a comparable Linux (glibc) system. Build each binary on its own target OS (or use CI — see below).
-
-### Automated builds with GitHub Actions (recommended for releases)
-
-Add `.github/workflows/build.yml` to build Windows and Linux binaries on every tagged release:
-
-```yaml
-name: Build binaries
-
-on:
-  push:
-    tags: ["v*"]
-
-jobs:
-  build:
-    strategy:
-      matrix:
-        include:
-          - os: windows-latest
-            artifact: Medicom-OVD-Converter-Windows
-          - os: ubuntu-22.04
-            artifact: Medicom-OVD-Converter-Linux
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install Linux system deps
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y python3-tk poppler-utils
-      - name: Install Python deps
-        run: pip install reportlab pillow pymupdf pyinstaller
-      - name: Build
-        run: pyinstaller --onefile --windowed specialistenbrieven.py
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact }}
-          path: dist/*
-```
-
-Attach the resulting binaries to a GitHub **Release** (create one from the tag). Windows users download the `.exe`; Linux users the Linux binary.
 
 ---
 
