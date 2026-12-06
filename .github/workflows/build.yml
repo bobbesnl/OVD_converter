@@ -5,7 +5,7 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write        # nodig om binaries aan de release te koppelen
+  contents: write        # nodig om binaries/archives aan de release te koppelen
 
 jobs:
   build:
@@ -19,25 +19,44 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+
       - name: Install Linux system deps
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y python3-tk poppler-utils
+
       - name: Install Python deps
         run: pip install reportlab pillow pymupdf pyinstaller
-      - name: Build
-        run: pyinstaller --onefile --windowed OVD_converter.py
+
+      - name: Build (onedir)
+        run: pyinstaller --onedir --windowed --clean --noconfirm OVD_converter.py
+
+      - name: Package Windows bundle as zip
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path "release_assets" -Force | Out-Null
+          Compress-Archive -Path ".\dist\OVD_converter\*" -DestinationPath ".\release_assets\OVD_converter-windows.zip" -Force
+
+      - name: Package Linux bundle as zip
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p release_assets
+          zip -r release_assets/OVD_converter-linux.zip dist/OVD_converter
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: dist/*
+          path: release_assets/*
+
       - name: Attach to release
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: dist/*
+          files: release_assets/*
