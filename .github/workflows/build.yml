@@ -1,0 +1,35 @@
+name: Build binaries
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: Medicom-OVD-Converter-Windows
+          - os: ubuntu-22.04
+            artifact: Medicom-OVD-Converter-Linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Linux system deps
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk poppler-utils
+      - name: Install Python deps
+        run: pip install reportlab pillow pymupdf pyinstaller
+      - name: Build
+        run: pyinstaller --onefile --windowed specialistenbrieven.py
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/*
