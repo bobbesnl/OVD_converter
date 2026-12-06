@@ -4,6 +4,9 @@ on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: write        # nodig om binaries aan de release te koppelen
+
 jobs:
   build:
     strategy:
