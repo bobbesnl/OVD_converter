@@ -1,30 +1,61 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Specialistenbrieven-tool (v7)
------------------------------
+Specialistenbrieven-tool / Medicom OVD Converter (v1.0)
+------------------------------------------------------
+Converts the .txt files inside a Medicom OVD attachments ZIP into a single
+searchable PDF (specialistenbrieven.pdf), with each file's name as a heading.
+
+Copyright (c) 2026 BobbesNL
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+NOTE ON PATIENT DATA: this tool processes medical documents entirely locally.
+No data is transmitted over the network. The author accepts no liability for
+data loss or privacy breaches; users must comply with their organisation's
+GDPR/AVG policies.
+
+---------------------------------------------------------------------------
+Gebruik / Usage
+---------------------------------------------------------------------------
 Installatie (Ubuntu/Debian):
     sudo apt install python3-reportlab python3-tk python3-pil poppler-utils
 
 Starten:
     python3 specialistenbrieven.py
 
-Nieuw in v7:
-- F2 = geselecteerd bestand hernoemen (net als in bestandsbeheerders).
-- Stap 3 is geen zip-export meer: 'Geselecteerde bestanden opslaan in map…'
-  kopieert alle aangevinkte bestanden + specialistenbrieven.pdf (altijd
-  los, nooit in een zip) naar een door u gekozen map.
-
-Onveranderd t.o.v. v6:
-- Zip plat uitpakken; txt's samengevoegd in doorzoekbare specialistenbrieven.pdf
-  met bestandsnaam als kop.
-- Asynchrone pagina-1-preview (GUI blijft reageerbaar; generatieteller
-  voorkomt dat verouderde previews verschijnen).
-- JPG/TIFF/BMP/WEBP via Pillow, HTML als leesbare tekst.
-- Privacy: veilig wissen (random-byte-overschrijving) van werkmap, PDF en
-  caches bij afsluiten; optioneel (standaard AAN) ook de bronzip, met
-  dubbele bevestiging. Meldingen bij PDF-/export-generatie over upload naar
-  het cliëntdossier.
+Functies:
+- Zip uitpakken (alles plat; botsende namen krijgen _1, _2 …).
+- Alle .txt-bestanden samenvoegen tot doorzoekbare specialistenbrieven.pdf,
+  met per bestand een kop = bestandsnaam zonder extensie.
+- GUI: links bestandslijst (txt's verborgen, ze zitten in de PDF) met vinkjes,
+  hernoemen (F2) en kolommen voor grootte/type; rechts voorbeeldvenster.
+- Preview: pagina 1 van PDF's wordt ASYNCHROON gerenderd (GUI blijft
+  reageerbaar, melding 'een ogenblik geduld' zolang het duurt).
+  JPG/TIFF/BMP/WEBP via Pillow, HTML als leesbare tekst, PNG/GIF native.
+- Stap 3: 'Selectie opslaan in map…' kopieert alle aangevinkte bestanden +
+  specialistenbrieven.pdf (altijd los, nooit in een zip) naar een gekozen map.
+- PRIVACY: bij het afsluiten worden alle tijdelijke en gegenereerde bestanden
+  veilig gewist (overschreven met random bytes). Optioneel vinkje:
+  'Bronzip na verwerken veilig wissen' (standaard AAN) — ook de aangeleverde
+  zip wordt dan bij het afsluiten gewist, na dubbele bevestiging.
+- Meldingen bij PDF-/export-generatie wijzen op upload naar het cliëntdossier.
 
 Porting naar Windows: zie commentaar onderaan dit bestand.
 """
