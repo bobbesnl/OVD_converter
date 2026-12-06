@@ -1,4 +1,5 @@
 # Medicom OVD Converter
+[🇳🇱 Nederlandse versie](README.nl.md)
 
 Converts the individual `.txt` files inside a Medicom OVD attachment ZIP into a single, readable and **searchable PDF** (`specialistenbrieven.pdf`), while keeping all other attachments (PDF, TIFF, JPEG, HTML, …) intact for inspection and export.
 
